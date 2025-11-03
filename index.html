@@ -1,0 +1,313 @@
+<!-- file: index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feed the Person Game</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            color: #333;
+            overflow: hidden; /* Hide any parts that might fly out of view */
+        }
+
+        h1 {
+            color: #4CAF50; /* Green */
+        }
+
+        /* Container for the whole person */
+        #person-container {
+            display: flex;
+            flex-direction: column; /* Stacks head and body vertically */
+            align-items: center; /* Centers head and body horizontally */
+            margin: 20px;
+            transition: opacity 0.3s ease-out; /* For disappearing */
+        }
+
+        /* Head */
+        #head {
+            width: 80px;
+            height: 80px;
+            background-color: #FFDDC1; /* Skin color */
+            border-radius: 50%; /* Makes it a circle */
+            border: 2px solid #8B4513; /* Brown border */
+            position: relative; /* For eyes and mouth */
+            margin-bottom: 5px; /* Space between head and body */
+        }
+
+        /* Eyes */
+        .eye {
+            width: 10px;
+            height: 10px;
+            background-color: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 25px;
+        }
+
+        .left-eye {
+            left: 20px;
+        }
+
+        .right-eye {
+            right: 20px;
+        }
+
+        /* Mouth */
+        #mouth {
+            width: 30px;
+            height: 5px;
+            background-color: #A0522D; /* Brownish-red */
+            border-radius: 0 0 5px 5px; /* Curved bottom */
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%); /* Center the mouth */
+        }
+
+        /* Body (this is the belly that will grow!) */
+        #body {
+            width: 100px; /* Initial width */
+            height: 100px; /* Initial height */
+            background-color: #ADD8E6; /* Light blue shirt */
+            border-radius: 10px; /* Slightly rounded edges */
+            border: 2px solid #4682B4; /* Steel blue border */
+            position: relative; /* For arms and legs */
+            transition: width 0.3s ease-out, height 0.3s ease-out, background-color 0.1s ease-out, transform 0.1s ease-out; /* Smooth growth and explosion animation for belly */
+            display: flex; /* Helps to center the internal parts if needed */
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Arms - positioned relative to the body */
+        .arm {
+            width: 20px;
+            height: 70px;
+            background-color: #FFDDC1; /* Skin color */
+            border-radius: 10px;
+            position: absolute;
+            top: 10px; /* Position slightly down from the top of the body */
+            z-index: -1; /* Place arms behind the body */
+        }
+
+        .left-arm {
+            left: -25px; /* Stick out from the left side of the body */
+            transform: rotate(-20deg); /* Angle the arm slightly */
+        }
+
+        .right-arm {
+            right: -25px; /* Stick out from the right side of the body */
+            transform: rotate(20deg); /* Angle the arm slightly */
+        }
+
+        /* Legs - positioned relative to the bottom of the body */
+        .leg {
+            width: 30px;
+            height: 80px;
+            background-color: #8B4513; /* Brown pants */
+            border-radius: 10px;
+            position: absolute;
+            bottom: -75px; /* Position below the body, 75px down (leg height is 80px, so this makes them connect) */
+        }
+
+        .left-leg {
+            left: 20px;
+        }
+
+        .right-leg {
+            right: 20px;
+        }
+
+        /* New: Style for the food item */
+        #food-item {
+            width: 20px;
+            height: 20px;
+            background-color: #FFA500; /* Orange color for food */
+            border-radius: 50%; /* Make it a circle */
+            position: absolute; /* Position it freely on the page */
+            top: 50px; /* Start high above the person */
+            left: 50%; /* Center horizontally */
+            transform: translateX(-50%); /* Adjust for true centering */
+            opacity: 0; /* Start invisible */
+            z-index: 10; /* Make sure it's above the person */
+            /* The transition for movement and fade will be set in JavaScript for more control */
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: #4CAF50; /* Green */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 30px; /* Space from the person */
+        }
+
+        button:hover {
+            background-color: #45a049; /* Darker green on hover */
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Feed the Person!</h1>
+
+    <!-- New: This is our food item -->
+    <div id="food-item"></div>
+
+    <!-- This is our person, now made of multiple parts -->
+    <div id="person-container">
+        <div id="head">
+            <div class="eye left-eye"></div>
+            <div class="eye right-eye"></div>
+            <div id="mouth"></div>
+        </div>
+        <!-- The body div is what will grow! -->
+        <div id="body">
+            <div class="arm left-arm"></div>
+            <div class="arm right-arm"></div>
+            <div class="leg left-leg"></div>
+            <div class="leg right-leg"></div>
+        </div>
+    </div>
+
+    <!-- This button will feed the person -->
+    <button id="feedButton">Feed Them!</button>
+
+    <!-- This will show us how full the person is -->
+    <p id="message">The person is a little hungry.</p>
+
+    <script>
+        // Get the HTML elements we need to work with
+        const personContainer = document.getElementById('person-container');
+        const headDiv = document.getElementById('head');
+        const bodyDiv = document.getElementById('body');
+        const foodItem = document.getElementById('food-item'); // Get the food element
+        const feedButton = document.getElementById('feedButton');
+        const messageParagraph = document.getElementById('message');
+
+        // These variables will keep track of the body's size
+        let currentBodyWidth = 100; // Starting width in pixels
+        let currentBodyHeight = 100; // Starting height in pixels
+
+        const maxBodyWidth = 250; // Max width for a "fat" belly
+        const maxBodyHeight = 200; // Max height for a "fat" belly
+
+        const growthWidthAmount = 15; // How much wider the belly gets each time
+        const growthHeightAmount = 10; // How much taller the belly gets each time
+
+        // New state variables for the explosion
+        let isFull = false;
+        let hasExploded = false;
+
+        // Set the initial size of the body
+        bodyDiv.style.width = currentBodyWidth + 'px';
+        bodyDiv.style.height = currentBodyHeight + 'px';
+
+        // Function to handle the explosion animation and message
+        function triggerExplosion() {
+            hasExploded = true;
+            messageParagraph.textContent = "BOOM! The person exploded from eating too much!";
+            feedButton.disabled = true; // Disable the button after explosion
+            feedButton.textContent = "Exploded!";
+
+            // --- Explosion Animation ---
+            // Make body grow even bigger and change color very quickly
+            bodyDiv.style.transition = 'all 0.1s ease-out'; // Faster transition for explosion
+            bodyDiv.style.width = (maxBodyWidth + 100) + 'px'; // Burst larger
+            bodyDiv.style.height = (maxBodyHeight + 100) + 'px';
+            bodyDiv.style.backgroundColor = '#FF6347'; // Tomato red for explosion
+            bodyDiv.style.borderRadius = '50%'; // Make it round for explosion
+            bodyDiv.style.transform = 'scale(1.2)'; // A little extra pop
+
+            // After a very short delay, make everything disappear
+            setTimeout(() => {
+                personContainer.style.opacity = '0'; // Fade out the whole person container
+            }, 100); // Wait 100 milliseconds for the "burst" then disappear
+        }
+
+        // This function runs when the "Feed Them!" button is clicked
+        function feedPerson() {
+            // First, check if the person has already exploded
+            if (hasExploded) {
+                return; // Nothing more to do
+            }
+
+            // If the person is full, the next click makes them explode immediately!
+            if (isFull) {
+                triggerExplosion();
+                return; // Stop the function here
+            }
+
+            // --- Food animation starts here ---
+            // 1. Instantly reset food to starting position (invisible, above person)
+            foodItem.style.transition = 'none'; // Turn off transition for instant snap
+            foodItem.style.top = '50px'; // Start position above head
+            foodItem.style.opacity = '0'; // Start invisible
+            // Force browser to apply styles immediately (needed before setting new transition)
+            // This is a little trick to make sure the browser renders the "reset" state before starting the new animation.
+            void foodItem.offsetWidth;
+
+            // 2. Set new target for food animation (visible, moving towards mouth/belly)
+            const foodAnimationDuration = 400; // in milliseconds
+            foodItem.style.transition = `top ${foodAnimationDuration}ms ease-in, opacity ${foodAnimationDuration}ms ease-in`; // Smooth movement and fade in/out
+            foodItem.style.opacity = '1'; // Make visible
+            foodItem.style.top = '200px'; // Move down to where the mouth/belly would be
+
+            // 3. After the food animation finishes, then grow the belly and update message
+            setTimeout(() => {
+                // Make food disappear completely and reset for next time
+                foodItem.style.opacity = '0';
+                foodItem.style.top = '50px'; // Reset position after disappearing
+
+                // --- Belly growth and message update logic ---
+                currentBodyWidth += growthWidthAmount;
+                currentBodyHeight += growthHeightAmount;
+
+                // Make sure the body doesn't grow past the max sizes
+                if (currentBodyWidth > maxBodyWidth) {
+                    currentBodyWidth = maxBodyWidth;
+                }
+                if (currentBodyHeight > maxBodyHeight) {
+                    currentBodyHeight = maxBodyHeight;
+                }
+
+                // Update the body's visual size on the screen
+                bodyDiv.style.width = currentBodyWidth + 'px';
+                bodyDiv.style.height = currentBodyHeight + 'px';
+
+                // Change the message based on their size
+                // Check if they just became full
+                if (currentBodyWidth >= maxBodyWidth && currentBodyHeight >= maxBodyHeight && !isFull) {
+                    isFull = true; // Set the flag that they are now full
+                    messageParagraph.textContent = "The person is full! One more bite and they might EXPLODE!";
+                    feedButton.textContent = "One More Bite?"; // Change button text for the final click
+                } else if (currentBodyHeight < maxBodyHeight / 2) {
+                    messageParagraph.textContent = "The person's belly is getting a little bigger!";
+                } else if (currentBodyHeight < maxBodyHeight) {
+                    messageParagraph.textContent = "Wow, their belly is looking quite plump!";
+                }
+            }, foodAnimationDuration); // This delay should match the food's transition duration
+        }
+
+        // Tell the feedButton to run the feedPerson function when it's clicked
+        feedButton.addEventListener('click', feedPerson);
+    </script>
+
+</body>
+</html>
